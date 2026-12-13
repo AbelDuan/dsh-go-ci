@@ -149,7 +149,16 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$HOME/dev/flutter/bin:$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
-          DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --no-companion --no-star --keep-daemon
+          # 版本号与上游发布版逐位一致：tooling/upstream-version.txt 是该基线的 versionCode
+          # （fork 每次都比上游晚构建，用构建分钟会让 App 的检查更新永远显示已最新）。
+          CODE=$(tr -dc '0-9' < tooling/upstream-version.txt 2>/dev/null | head -c 12 || true)
+          if [ -n "${CODE:-}" ] && [ "$CODE" != "1" ]; then
+            echo "pinning versionCode to upstream baseline: $CODE"
+            DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --no-companion --no-star --keep-daemon --build-number "$CODE"
+          else
+            echo "no upstream baseline; building with the build minute"
+            DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --no-companion --no-star --keep-daemon
+          fi
           ls -lh app/build/app/outputs/flutter-apk/
 
       - name: Upload the APK
