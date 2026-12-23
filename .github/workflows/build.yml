@@ -154,10 +154,10 @@ jobs:
           CODE=$(tr -dc '0-9' < tooling/upstream-version.txt 2>/dev/null | head -c 12 || true)
           if [ -n "${CODE:-}" ] && [ "$CODE" != "1" ]; then
             echo "pinning versionCode to upstream baseline: $CODE"
-            DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --no-companion --no-star --keep-daemon --build-number "$CODE"
+            DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --no-companion --no-star --keep-daemon --build-number "$CODE" -- -v
           else
             echo "no upstream baseline; building with the build minute"
-            DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --no-companion --no-star --keep-daemon
+            DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --no-companion --no-star --keep-daemon -- -v
           fi
           ls -lh app/build/app/outputs/flutter-apk/
 
